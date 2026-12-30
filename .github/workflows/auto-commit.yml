@@ -1,0 +1,31 @@
+name: Auto Commit Bot
+
+on:
+  schedule:
+    # Berjalan 5 kali sehari (waktu dalam UTC, jadi WIB = UTC + 7)
+    # 01:00 UTC = 08:00 WIB
+    # 04:00 UTC = 11:00 WIB
+    # 07:00 UTC = 14:00 WIB
+    # 10:00 UTC = 17:00 WIB
+    # 13:00 UTC = 20:00 WIB
+    - cron: '0 1,4,7,10,13 * * *'
+  workflow_dispatch: # Agar bisa dijalankan manual untuk tes
+
+jobs:
+  auto-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update log.txt
+        run: |
+          echo "Last update: $(TZ='Asia/Jakarta' date '+%Y-%m-%d %H:%M:%S WIB')" >> log.txt
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "rizqiriawan715"
+          git config --global user.email "064102600011@trisakti.ac.id"
+          git add log.txt
+          git commit -m "Auto commit: update timestamp" || exit 0
+          git push
